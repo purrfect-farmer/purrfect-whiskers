@@ -10,6 +10,8 @@ export default create(
   persist(
     combine(
       {
+        /** Whether the store has hydrated */
+        _hasHydrated: false,
         /** The extension folder */
         extensionPath: import.meta.env.VITE_EXTENSION_PATH || "",
         /** Whether the extension updates automatically */
@@ -38,6 +40,7 @@ export default create(
         scriptOutputExpanded: false,
       },
       (set) => ({
+        setHasHydrated: (hasHydrated) => set({ _hasHydrated: hasHydrated }),
         setColumns: (columns) => set({ columns }),
         setRows: (rows) => set({ rows }),
         setTheme: (theme) => set({ theme }),
@@ -69,6 +72,11 @@ export default create(
     {
       name: "settings-store", // unique name
       storage: createJSONStorage(() => storage),
+      partialize: (state) => {
+        const { _hasHydrated, ...rest } = state;
+        return rest;
+      },
+      onRehydrateStorage: (state) => () => state.setHasHydrated(true),
     },
   ),
 );
